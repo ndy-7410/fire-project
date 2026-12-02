@@ -1,0 +1,21 @@
+{
+  "wifi": "wifi.png",
+  "ble": "ble.png",
+  "rf": "rf.png",
+  "rfid": "rfid.png",
+  "ir": "ir.png",
+  "fm": "fm.png",
+  "files": "files.png",
+  "gps": "gps.png",
+  "nrf": "nrf24.png",
+  "interpreter": "js.png",
+  "others": "others.png",
+  "clock": "clock.png",
+  "connect": "connect.png",
+  "config": "config.png",
+  "priColor": "0000",
+  "secColor": "0000",
+  "bgColor": "fb20",
+  "border": 0,
+  "label": 0
+}
