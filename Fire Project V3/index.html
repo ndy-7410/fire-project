@@ -1,0 +1,373 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FireProject | System Access</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ff3e3e;
+            --primary-glow: rgba(255, 62, 62, 0.4);
+            --bg-dark: #0a0a0b;
+            --card-bg: rgba(18, 18, 20, 0.95);
+            --border: rgba(255, 62, 62, 0.15);
+            --text-main: #e2e2e7;
+            --text-dim: #66666e;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- ÉCRAN DE CHARGEMENT --- */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s;
+        }
+
+        .loader-content { width: 300px; }
+
+        .loader-text {
+            color: var(--primary);
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .progress-fill {
+            position: absolute;
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+            animation: loadProgress 1.5s forwards cubic-bezier(0.1, 0.5, 0.5, 1);
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* --- BACKGROUND GRID --- */
+        .grid-bg {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 45px 45px;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 4rem 2rem 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .cursor {
+            color: var(--primary);
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- BARRE DE RECHERCHE TERMINAL --- */
+        .search-wrapper {
+            max-width: 500px;
+            margin: 2.5rem auto 0;
+            position: relative;
+        }
+
+        #searchInput {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--border);
+            padding: 12px 15px 12px 40px;
+            color: var(--primary);
+            font-family: var(--font-mono);
+            outline: none;
+            border-radius: 2px;
+            transition: 0.3s;
+        }
+
+        #searchInput:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(255, 62, 62, 0.15);
+        }
+
+        .search-wrapper::before {
+            content: '>';
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        /* --- NAVIGATION --- */
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(255, 62, 62, 0.05);
+            box-shadow: 0 0 10px rgba(255, 62, 62, 0.1);
+        }
+
+        /* --- GRID DE RESSOURCES --- */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .resource-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.3s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .resource-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .card-icon { color: var(--primary); font-weight: bold; }
+
+        .category-tag {
+            font-size: 0.6rem;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 6px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* Masquer le loader après chargement */
+        .loaded #loader {
+            opacity: 0;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-content">
+            <div class="loader-text" id="loaderText">Booting system...</div>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-bg"></div>
+
+    <header>
+        <h1>Fire_Project<span class="cursor">_</span></h1>
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="Search resources..." autocomplete="off">
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" data-category="all">All_Resources</button>
+        <button class="tab-btn" data-category="links">External_Links</button>
+        <button class="tab-btn" data-category="tembed">T-Embed</button>
+        <button class="tab-btn" data-category="m5stick">M5Stick_Labs</button>
+    </nav>
+
+    <main class="main-container" id="resourceGrid">
+        </main>
+
+    <script>
+        // BASE DE DONNÉES DES RESSOURCES
+        // Assure-toi que la propriété 'cat' correspond au 'data-category' des boutons
+        const resources = [
+            { title: "Bruce Firmware", desc: "Le firmware incontournable pour ESP32 Marauder.", cat: "links", url: "https://bruce.computer/" },
+            { title: "M5Stick Nemo", desc: "Suite d'outils hacking optimisée pour M5StickC.", cat: "m5stick", url: "https://github.com/nemo-firmware/nemo-firmware" },
+            { title: "T-Embed UI Kit", desc: "Ressources graphiques pour l'écran du T-Embed.", cat: "tembed", url: "#" },
+            { title: "Hack Starter Kit", desc: "Dépôt complet pour débuter sur ESP32.", cat: "links", url: "https://github.com/unveroleone/HackStarter-Kit" },
+            { title: "M5Stack Official", desc: "Boutique pour Cardputer et M5Stick.", cat: "m5stick", url: "https://m5stack.com/" },
+            { title: "Lilygo T-Embed", desc: "Documentation technique officielle Lilygo.", cat: "tembed", url: "https://lilygo.cc/" },
+            { title: "Image Converter", desc: "Outil de conversion d'assets pour LCD.", cat: "links", url: "https://unveroleone.github.io/img-conv-fire/" }
+        ];
+
+        let currentFilter = "all";
+        let searchQuery = "";
+
+        const grid = document.getElementById('resourceGrid');
+        const searchInput = document.getElementById('searchInput');
+        const categoryButtons = document.querySelectorAll('.tab-btn');
+
+        // FONCTION DE RENDU
+        function renderResources() {
+            grid.innerHTML = "";
+            
+            const filtered = resources.filter(item => {
+                const matchesCategory = currentFilter === "all" || item.cat === currentFilter;
+                const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                     item.desc.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-dim);">[ NO_RESOURCES_FOUND ]</p>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'resource-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="card-header">
+                            <span class="card-icon">>_</span>
+                            <span class="category-tag">${item.cat}</span>
+                        </div>
+                        <h3 class="card-title">${item.title}</h3>
+                        <p class="card-desc">${item.desc}</p>
+                    </div>
+                    <button class="action-btn" onclick="window.open('${item.url}', '_blank')">Execute_Link</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // RECHERCHE
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderResources();
+        });
+
+        // FILTRAGE PAR BOUTON
+        categoryButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Style des boutons
+                categoryButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Logique de filtre
+                currentFilter = btn.getAttribute('data-category');
+                renderResources();
+            });
+        });
+
+        // ANIMATION DU LOADER
+        window.addEventListener('load', () => {
+            const loaderText = document.getElementById('loaderText');
+            
+            setTimeout(() => loaderText.textContent = "Loading security modules...", 600);
+            setTimeout(() => loaderText.textContent = "Access Granted.", 1200);
+
+            setTimeout(() => {
+                document.body.classList.add('loaded');
+                renderResources();
+            }, 1800);
+        });
+    </script>
+</body>
+</html>
